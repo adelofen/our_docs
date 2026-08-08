@@ -717,14 +717,14 @@ function renderAll() {
             const thumbHtml = isImg
               ? `<img class="file-thumb-img" src="${esc(item.url)}" alt="${esc(item.name)}" onclick="event.preventDefault();event.stopPropagation();openFullscreen('${esc(item.url)}','${esc(item.name)}')" loading="lazy"/>`
               : `<span class="file-icon">${getIcon(item.url)}</span>`;
-            return `<div class="file-item" onclick="openViewer('${esc(item.url)}','${esc(item.name)}')">
+            return `<a class="file-item" href="${esc(item.url)}" target="_blank" rel="noopener">
               ${thumbHtml}
               <div class="file-info">
                 <div class="file-name">${esc(item.name)}</div>
                 <div class="file-date">${date}</div>
               </div>
               <button class="file-del" onclick="deleteItem(event,'${esc(item.id)}')" title="Remove">✕</button>
-            </div>`;
+            </a>`;
           }).join('');
 
       return `<div class="cat-section">
