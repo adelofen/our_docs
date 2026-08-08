@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Our Documents</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0D1117;
+    --surface: #161B22;
+    --surface2: #1C2333;
+    --border: #30363D;
+    --accent: #4F8EF7;
+    --text: #E6EDF3;
+    --text-muted: #7D8590;
+    --green: #3FB950;
+    --red: #F85149;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    padding-bottom: 60px;
+  }
+
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 22px 32px;
+    display: flex; align-items: center; justify-content: space-between;
+    position: sticky; top: 0;
+    background: rgba(13,17,23,0.93);
+    backdrop-filter: blur(12px);
+    z-index: 100;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-mark {
+    width: 34px; height: 34px;
+    background: var(--accent); border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+  .logo-text { font-size: 15px; font-weight: 600; letter-spacing: -0.3px; }
+  .logo-sub { font-size: 11px; color: var(--text-muted); }
+  .header-right { display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--text-muted); }
+  .status-dot {
+    display: inline-block; width: 6px; height: 6px;
+    background: var(--green); border-radius: 50%; margin-right: 4px;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  /* ADMIN TOGGLE */
+  .admin-btn {
+    font-size: 11px; padding: 5px 12px;
+    border-radius: 20px; cursor: pointer;
+    font-family: inherit; font-weight: 600;
+    transition: all 0.15s;
+    border: 1px solid var(--border);
+    background: transparent; color: var(--text-muted);
+  }
+  .admin-btn.active {
+    background: rgba(79,142,247,0.15);
+    border-color: var(--accent); color: var(--accent);
+  }
+  .admin-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .edit-badge {
+    display: none;
+    font-size: 10px; padding: 3px 8px;
+    background: rgba(79,142,247,0.15);
+    border: 1px solid var(--accent);
+    color: var(--accent); border-radius: 20px;
+    font-weight: 600;
+  }
+  body.admin-mode .edit-badge { display: inline-block; }
+
+  .hero { padding: 40px 32px 28px; max-width: 1400px; margin: 0 auto; }
+  .hero h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.8px; margin-bottom: 6px; }
+  .hero h1 em { color: var(--accent); font-style: normal; }
+  .hero p { color: var(--text-muted); font-size: 14px; }
+
+  .people-wrap {
+    max-width: 1400px; margin: 0 auto;
+    padding: 0 32px 32px;
+    overflow-x: auto;
+  }
+  .people-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(220px, 1fr));
+    gap: 16px;
+    min-width: 1100px;
+  }
+
+  .person-col {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+
+  .person-header { padding: 16px 16px 12px; border-bottom: 1px solid var(--border); }
+
+  .person-avatar {
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 700;
+    margin-bottom: 10px;
+    flex-shrink: 0;
+    position: relative;
+    overflow: hidden;
+    border: 2px solid transparent;
+    transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+  }
+  /* clickable only in admin mode */
+  body.admin-mode .person-avatar { cursor: pointer; }
+  body.admin-mode .person-avatar:hover {
+    transform: scale(1.08);
+    box-shadow: 0 0 0 3px rgba(79,142,247,0.4);
+    border-color: var(--accent);
+  }
+  .person-avatar img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    position: absolute; inset: 0;
+    border-radius: 50%;
+  }
+  .person-avatar .initials-text { position: relative; z-index: 1; }
+  .avatar-edit-hint {
+    position: absolute; inset: 0;
+    background: rgba(0,0,0,0.55);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; opacity: 0; border-radius: 50%;
+    transition: opacity 0.15s; z-index: 2;
+  }
+  body.admin-mode .person-avatar:hover .avatar-edit-hint { opacity: 1; }
+
+  /* avatar can be clicked to fullscreen in view mode too */
+  .person-avatar.has-photo { cursor: zoom-in; }
+  body.admin-mode .person-avatar.has-photo { cursor: pointer; }
+
+  .av-0 { background: rgba(79,142,247,0.2); color: #4F8EF7; }
+  .av-1 { background: rgba(163,113,247,0.2); color: #A371F7; }
+  .av-2 { background: rgba(56,189,170,0.2); color: #38BDA6; }
+  .av-3 { background: rgba(248,166,73,0.2); color: #F8A649; }
+  .av-4 { background: rgba(248,81,73,0.2); color: #F85149; }
+
+  .person-name { font-size: 13px; font-weight: 600; line-height: 1.3; }
+  .person-count { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+  .cat-section { border-bottom: 1px solid var(--border); }
+  .cat-section:last-child { border-bottom: none; }
+  .cat-label {
+    padding: 8px 14px 6px;
+    font-size: 10px; font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: 0.6px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .cat-label-count {
+    background: var(--surface2);
+    padding: 1px 6px; border-radius: 10px;
+    font-size: 10px; color: var(--text-muted);
+  }
+
+  .file-list { padding: 0 0 4px; }
+  .file-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 14px;
+    text-decoration: none; color: inherit;
+    cursor: pointer;
+    transition: background 0.1s;
+  }
+  .file-item:hover { background: var(--surface2); }
+
+  .file-thumb-img {
+    width: 32px; height: 32px;
+    border-radius: 5px;
+    object-fit: cover;
+    cursor: zoom-in;
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+    transition: transform 0.15s;
+  }
+  .file-thumb-img:hover { transform: scale(1.1); }
+
+  .file-icon { font-size: 13px; flex-shrink: 0; }
+  .file-info { flex: 1; min-width: 0; }
+  .file-name { font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .file-date { font-size: 10px; color: var(--text-muted); }
+
+  /* delete button — only visible in admin mode */
+  .file-del {
+    display: none;
+    font-size: 12px; color: var(--red);
+    background: none; border: none; cursor: pointer;
+    padding: 2px 5px; border-radius: 3px;
+    transition: background 0.1s; flex-shrink: 0;
+  }
+  body.admin-mode .file-del { display: block; opacity: 0; }
+  body.admin-mode .file-item:hover .file-del { opacity: 1; }
+  .file-del:hover { background: rgba(248,81,73,0.12); }
+
+  .empty-cat { padding: 8px 14px 10px; font-size: 11px; color: var(--text-muted); font-style: italic; }
+
+  /* add row — only in admin mode */
+  .add-row {
+    display: none;
+    padding: 8px 10px;
+    gap: 6px;
+    border-top: 1px solid var(--border);
+  }
+  body.admin-mode .add-row { display: flex; }
+  .add-input {
+    flex: 1; background: var(--bg);
+    border: 1px solid var(--border); border-radius: 6px;
+    padding: 6px 8px; font-size: 11px;
+    color: var(--text); font-family: inherit; outline: none;
+    transition: border-color 0.15s;
+  }
+  .add-input::placeholder { color: var(--text-muted); }
+  .add-input:focus { border-color: var(--accent); }
+  .add-btn {
+    background: var(--accent); color: #fff;
+    border: none; border-radius: 6px;
+    padding: 6px 10px; font-size: 11px; font-weight: 600;
+    cursor: pointer; font-family: inherit; white-space: nowrap;
+  }
+  .add-btn:hover { opacity: 0.85; }
+
+  /* MODALS BASE */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.75); backdrop-filter: blur(4px);
+    z-index: 200; display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 26px;
+    width: 90%; max-width: 400px;
+    transform: translateY(10px); transition: transform 0.2s;
+  }
+  .modal-overlay.open .modal { transform: translateY(0); }
+  .modal h2 { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+  .modal-sub { font-size: 12px; color: var(--text-muted); margin-bottom: 16px; }
+  .modal-label { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; display: block; }
+  .modal-input {
+    width: 100%; background: var(--bg);
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: 9px 12px; font-size: 13px;
+    color: var(--text); font-family: inherit; outline: none;
+    margin-bottom: 10px; transition: border-color 0.15s;
+  }
+  .modal-input:focus { border-color: var(--accent); }
+  .modal-input.error { border-color: var(--red); }
+  .modal-select {
+    width: 100%; background: var(--bg);
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: 9px 12px; font-size: 13px;
+    color: var(--text); font-family: inherit; outline: none;
+    margin-bottom: 10px; cursor: pointer;
+  }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 6px; }
+  .btn-cancel {
+    background: transparent; border: 1px solid var(--border);
+    color: var(--text-muted); border-radius: 8px; padding: 8px 14px;
+    font-size: 12px; cursor: pointer; font-family: inherit;
+  }
+  .btn-confirm {
+    background: var(--accent); color: #fff; border: none;
+    border-radius: 8px; padding: 8px 16px;
+    font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit;
+  }
+
+  /* AVATAR MODAL */
+  .avatar-modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.8); backdrop-filter: blur(6px);
+    z-index: 300; display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  .avatar-modal-overlay.open { opacity: 1; pointer-events: all; }
+  .avatar-modal {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 24px;
+    width: 90%; max-width: 340px;
+    transform: translateY(10px); transition: transform 0.2s;
+    text-align: center;
+  }
+  .avatar-modal-overlay.open .avatar-modal { transform: translateY(0); }
+  .avatar-modal h3 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+  .avatar-modal p { font-size: 12px; color: var(--text-muted); margin-bottom: 18px; }
+  .avatar-preview {
+    width: 80px; height: 80px;
+    border-radius: 50%; object-fit: cover;
+    margin: 0 auto 16px; display: block;
+    border: 2px solid var(--border); cursor: zoom-in;
+  }
+  .avatar-initials-preview {
+    width: 80px; height: 80px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; font-weight: 700;
+    margin: 0 auto 16px;
+    border: 2px solid var(--border);
+  }
+  .upload-area {
+    border: 2px dashed var(--border);
+    border-radius: 10px; padding: 20px; cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    margin-bottom: 12px;
+  }
+  .upload-area:hover { border-color: var(--accent); background: rgba(79,142,247,0.06); }
+  .upload-area p { font-size: 12px; color: var(--text-muted); margin: 0; }
+  .upload-area strong { color: var(--accent); }
+  #avatar-file-input { display: none; }
+  .avatar-modal-actions { display: flex; gap: 8px; justify-content: center; margin-top: 4px; }
+  .btn-remove-avatar {
+    background: transparent; border: 1px solid var(--red);
+    color: var(--red); border-radius: 8px; padding: 7px 14px;
+    font-size: 12px; cursor: pointer; font-family: inherit;
+  }
+
+  /* FULLSCREEN */
+  .fullscreen-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.95);
+    z-index: 400;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s;
+    cursor: zoom-out;
+  }
+  .fullscreen-overlay.open { opacity: 1; pointer-events: all; }
+  .fullscreen-overlay img {
+    max-width: 92vw; max-height: 92vh;
+    object-fit: contain; border-radius: 8px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+    transform: scale(0.95); transition: transform 0.2s;
+  }
+  .fullscreen-overlay.open img { transform: scale(1); }
+  .fullscreen-close {
+    position: fixed; top: 20px; right: 24px;
+    font-size: 20px; color: #fff; cursor: pointer;
+    background: rgba(255,255,255,0.1); border: none;
+    border-radius: 50%; width: 40px; height: 40px;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s;
+  }
+  .fullscreen-close:hover { background: rgba(255,255,255,0.2); }
+  .fullscreen-label {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    font-size: 13px; color: rgba(255,255,255,0.6);
+    background: rgba(0,0,0,0.5); padding: 6px 14px; border-radius: 20px;
+    pointer-events: none;
+  }
+
+  /* PASSWORD MODAL */
+  .pw-modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.8); backdrop-filter: blur(6px);
+    z-index: 500; display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  .pw-modal-overlay.open { opacity: 1; pointer-events: all; }
+  .pw-modal {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 28px;
+    width: 90%; max-width: 320px;
+    transform: translateY(10px); transition: transform 0.2s;
+    text-align: center;
+  }
+  .pw-modal-overlay.open .pw-modal { transform: translateY(0); }
+  .pw-modal .lock-icon { font-size: 32px; margin-bottom: 12px; }
+  .pw-modal h2 { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+  .pw-modal p { font-size: 12px; color: var(--text-muted); margin-bottom: 18px; }
+  .pw-error { font-size: 11px; color: var(--red); margin-top: -6px; margin-bottom: 10px; display: none; }
+  .pw-error.show { display: block; }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 20px; right: 20px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 16px;
+    font-size: 12px; color: var(--text);
+    opacity: 0; transform: translateY(6px);
+    transition: all 0.2s; z-index: 600; pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast.success { border-color: var(--green); }
+  .toast.error { border-color: var(--red); }
+
+  @media (max-width: 600px) {
+    header, .hero { padding-left: 16px; padding-right: 16px; }
+    .people-wrap { padding: 0 16px 32px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-mark">🏠</div>
+    <div>
+      <div class="logo-text">Our Documents</div>
+      <div class="logo-sub">Rental application pack</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <span><span class="status-dot"></span>Live</span>
+    <span class="edit-badge">✏️ Edit mode</span>
+    <button class="admin-btn" id="admin-toggle-btn" onclick="handleAdminToggle()">🔒 Edit</button>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Everything an agent <em>needs.</em></h1>
+  <p>ID photos, payslips, reference letters — one link, five people.</p>
+</div>
+
+<div class="people-wrap">
+  <div class="people-grid" id="people-grid"></div>
+</div>
+
+<!-- Add doc modal -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <h2 id="modal-title">Add document</h2>
+    <div class="modal-sub" id="modal-sub"></div>
+    <label class="modal-label">Category</label>
+    <select class="modal-select" id="modal-cat">
+      <option value="photos">📸 ID Photos</option>
+      <option value="payslips">💷 Payslips</option>
+      <option value="letters">📄 Reference Letters</option>
+      <option value="other">📎 Other</option>
+    </select>
+    <label class="modal-label">File name</label>
+    <input class="modal-input" id="modal-name" placeholder="e.g. Payslip July 2025"/>
+    <label class="modal-label">Link (Google Drive, Dropbox…)</label>
+    <input class="modal-input" id="modal-url" placeholder="https://drive.google.com/..."/>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-confirm" onclick="confirmAdd()">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- Avatar modal -->
+<div class="avatar-modal-overlay" id="avatar-modal-overlay">
+  <div class="avatar-modal">
+    <h3 id="av-modal-name">Set photo</h3>
+    <p>Upload a profile photo or remove the current one.</p>
+    <div id="av-preview-wrap"></div>
+    <div class="upload-area" onclick="document.getElementById('avatar-file-input').click()">
+      <p>📷 <strong>Click to upload</strong> a photo<br><span style="font-size:11px">JPG, PNG, WebP — max 5MB</span></p>
+    </div>
+    <input type="file" id="avatar-file-input" accept="image/*"/>
+    <div class="avatar-modal-actions">
+      <button class="btn-cancel" onclick="closeAvatarModal()">Cancel</button>
+      <button class="btn-remove-avatar" id="av-remove-btn" onclick="removeAvatar()" style="display:none">Remove photo</button>
+    </div>
+  </div>
+</div>
+
+<!-- Password modal -->
+<div class="pw-modal-overlay" id="pw-modal-overlay">
+  <div class="pw-modal">
+    <div class="lock-icon">🔐</div>
+    <h2>Admin access</h2>
+    <p>Enter the password to enable edit mode.</p>
+    <input class="modal-input" id="pw-input" type="password" placeholder="Password" style="text-align:center"/>
+    <div class="pw-error" id="pw-error">Wrong password. Try again.</div>
+    <div class="modal-actions" style="justify-content:center">
+      <button class="btn-cancel" onclick="closePwModal()">Cancel</button>
+      <button class="btn-confirm" onclick="checkPassword()">Unlock</button>
+    </div>
+  </div>
+</div>
+
+<!-- Fullscreen image viewer -->
+<div class="fullscreen-overlay" id="fullscreen-overlay" onclick="closeFullscreen()">
+  <button class="fullscreen-close" onclick="closeFullscreen()">✕</button>
+  <img id="fullscreen-img" src="" alt=""/>
+  <div class="fullscreen-label" id="fullscreen-label"></div>
+</div>
+
+<!-- File viewer modal -->
+<div class="viewer-overlay" id="viewer-overlay" style="display:none">
+  <div class="viewer-header">
+    <div class="viewer-title" id="viewer-title"></div>
+    <div class="viewer-actions">
+      <a class="viewer-open-btn" id="viewer-open-btn" href="#" target="_blank" rel="noopener">↗ Open in Drive</a>
+      <button class="viewer-close" onclick="closeViewer()">✕</button>
+    </div>
+  </div>
+  <div class="viewer-body" id="viewer-body">
+    <div class="viewer-loading" id="viewer-loading">
+      <div class="spinner"></div>
+      <span>Loading…</span>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const PEOPLE = [
+  { id: 'dmytro',     name: 'Dmytro Sukharnik',   initials: 'DS', av: 0 },
+  { id: 'ivan',       name: 'Ivan Kravchenko',     initials: 'IK', av: 1 },
+  { id: 'ruslan',     name: 'Ruslan Ovsiannikov',  initials: 'RO', av: 2 },
+  { id: 'nataliia',   name: 'Nataliia Yanchyshyn', initials: 'NY', av: 3 },
+  { id: 'oleksandra', name: 'Oleksandra Lutsiuk',  initials: 'OL', av: 4 },
+];
+const CATS = [
+  { id: 'photos',   label: '📸 ID Photos' },
+  { id: 'payslips', label: '💷 Payslips' },
+  { id: 'letters',  label: '📄 Ref Letters' },
+  { id: 'other',    label: '📎 Other' },
+];
+
+const API_URL = "https://script.google.com/macros/s/AKfycby010fPm-r4p38mo727KMPxuCGoERvHQMT1Lw105huKONnLix7DnRTlAVnwhDeOzdOA/exec";
+let isAdmin = false;
+let currentPerson = null;
+let currentAvatarPerson = null;
+let remoteData = {};
+let remoteAvatars = {};
+
+function hashStr(str) {
+  let h = 5381;
+  for (let i = 0; i < str.length; i++) h = ((h << 5) + h) ^ str.charCodeAt(i);
+  return (h >>> 0).toString(16).padStart(8,'0');
+}
+const CORRECT_HASH = hashStr('Yp5510473!');
+
+async function fetchData() {
+  try {
+    const [docsRes, avRes] = await Promise.all([
+      fetch(API_URL + '?action=read'),
+      fetch(API_URL + '?action=readAvatars')
+    ]);
+    remoteData = await docsRes.json();
+    remoteAvatars = await avRes.json();
+  } catch(e) {
+    remoteData = {};
+    remoteAvatars = {};
+  }
+}
+
+async function apiWrite(person, cat, name, url) {
+  const body = { action:'write', person, cat, name, url, added: new Date().toISOString() };
+  const r = await fetch(API_URL, { method:'POST', body: JSON.stringify(body) });
+  const res = await r.json();
+  return res.id;
+}
+
+async function apiDelete(id) {
+  await fetch(API_URL, { method:'POST', body: JSON.stringify({ action:'delete', id }) });
+}
+
+function isImageUrl(url) {
+  return /\.(jpg|jpeg|png|webp|gif|bmp)(\?.*)?$/i.test(url);
+}
+function getIcon(url) {
+  const u = (url||'').toLowerCase();
+  if (isImageUrl(u)) return '🖼️';
+  if (u.includes('drive.google')) return '🗂️';
+  if (u.includes('dropbox')) return '📦';
+  if (u.match(/\.pdf/)) return '📕';
+  return '🔗';
+}
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ---- ADMIN ----
+function handleAdminToggle() {
+  if (isAdmin) {
+    // log out
+    isAdmin = false;
+    document.body.classList.remove('admin-mode');
+    document.getElementById('admin-toggle-btn').textContent = '🔒 Edit';
+    document.getElementById('admin-toggle-btn').classList.remove('active');
+    showToast('Edit mode off', '');
+  } else {
+    openPwModal();
+  }
+}
+
+function openPwModal() {
+  document.getElementById('pw-input').value = '';
+  document.getElementById('pw-error').classList.remove('show');
+  document.getElementById('pw-modal-overlay').classList.add('open');
+  setTimeout(() => document.getElementById('pw-input').focus(), 150);
+}
+function closePwModal() {
+  document.getElementById('pw-modal-overlay').classList.remove('open');
+}
+function checkPassword() {
+  const val = document.getElementById('pw-input').value;
+  if (hashStr(val) === CORRECT_HASH) {
+    isAdmin = true;
+    document.body.classList.add('admin-mode');
+    document.getElementById('admin-toggle-btn').textContent = '🔓 Exit edit';
+    document.getElementById('admin-toggle-btn').classList.add('active');
+    closePwModal();
+    showToast('Edit mode on ✓', 'success');
+  } else {
+    document.getElementById('pw-error').classList.add('show');
+    document.getElementById('pw-input').value = '';
+    document.getElementById('pw-input').focus();
+    document.getElementById('pw-input').classList.add('error');
+    setTimeout(() => document.getElementById('pw-input').classList.remove('error'), 600);
+  }
+}
+
+// ---- FULLSCREEN (avatars) ----
+function openFullscreen(src, label) {
+  document.getElementById('fullscreen-img').src = src;
+  document.getElementById('fullscreen-label').textContent = label || '';
+  document.getElementById('fullscreen-overlay').classList.add('open');
+}
+function closeFullscreen() {
+  document.getElementById('fullscreen-overlay').classList.remove('open');
+}
+
+// ---- FILE VIEWER ----
+function getDriveEmbedUrl(url) {
+  // Google Drive: convert share link to preview embed
+  const driveMatch = url.match(/drive\.google\.com\/file\/d\/([^/]+)/);
+  if (driveMatch) return `https://drive.google.com/file/d/${driveMatch[1]}/preview`;
+  const driveOpen = url.match(/drive\.google\.com\/open\?id=([^&]+)/);
+  if (driveOpen) return `https://drive.google.com/file/d/${driveOpen[1]}/preview`;
+  // Dropbox: force raw
+  if (url.includes('dropbox.com')) return url.replace('www.dropbox.com','dl.dropboxusercontent.com').replace('?dl=0','');
+  // Image files — show directly
+  if (/\.(jpg|jpeg|png|webp|gif|bmp)(\?.*)?$/i.test(url)) return null; // use img tag
+  // PDF direct link
+  if (/\.pdf(\?.*)?$/i.test(url)) return url;
+  // fallback — try iframe
+  return url;
+}
+
+function openViewer(url, name) {
+  const overlay = document.getElementById('viewer-overlay');
+  const body = document.getElementById('viewer-body');
+  const loading = document.getElementById('viewer-loading');
+  document.getElementById('viewer-title').textContent = name;
+  document.getElementById('viewer-open-btn').href = url;
+
+  // clear previous
+  body.innerHTML = '<div class="viewer-loading" id="viewer-loading"><div class="spinner"></div><span>Loading…</span></div>';
+
+  const embedUrl = getDriveEmbedUrl(url);
+
+  if (!embedUrl) {
+    // it's an image
+    const img = document.createElement('img');
+    img.src = url;
+    img.alt = name;
+    body.innerHTML = '';
+    body.appendChild(img);
+  } else {
+    const iframe = document.createElement('iframe');
+    iframe.src = embedUrl;
+    iframe.allowFullscreen = true;
+    iframe.onload = () => {
+      const l = document.getElementById('viewer-loading');
+      if (l) l.remove();
+    };
+    body.innerHTML = '';
+    body.appendChild(iframe);
+  }
+
+  overlay.style.display = 'flex';
+  requestAnimationFrame(() => overlay.classList.add('open'));
+}
+
+function closeViewer() {
+  const overlay = document.getElementById('viewer-overlay');
+  overlay.classList.remove('open');
+  setTimeout(() => { overlay.style.display = 'none'; }, 200);
+  document.getElementById('viewer-body').innerHTML = '';
+}
+
+// ---- RENDER ----
+function renderAll() {
+  const grid = document.getElementById('people-grid');
+  const avatars = remoteAvatars;
+
+  grid.innerHTML = PEOPLE.map(person => {
+    const pd = remoteData[person.id] || { photos:[], payslips:[], letters:[], other:[] };
+    const total = CATS.reduce((sum, c) => sum + (pd[c.id]||[]).length, 0);
+    const avatarSrc = avatars[person.id] || '';
+    const hasPhoto = !!avatarSrc;
+
+    // avatar: admin → open edit modal; viewer + has photo → fullscreen
+    const avatarClick = hasPhoto
+      ? `onclick="avatarClick('${person.id}','${esc(avatarSrc)}','${esc(person.name)}')"`
+      : `onclick="avatarClick('${person.id}','','${esc(person.name)}')"`;
+
+    const avatarInner = avatarSrc
+      ? `<img src="${esc(avatarSrc)}" alt="${esc(person.name)}"/><div class="avatar-edit-hint">✏️</div>`
+      : `<span class="initials-text">${person.initials}</span><div class="avatar-edit-hint">📷</div>`;
+
+    const catsHtml = CATS.map(cat => {
+      const items = pd[cat.id] || [];
+      const filesHtml = items.length === 0
+        ? `<div class="empty-cat">None yet</div>`
+        : items.map((item, i) => {
+            const date = item.added ? new Date(item.added).toLocaleDateString('en-IE',{day:'numeric',month:'short'}) : '';
+            const isImg = isImageUrl(item.url);
+            const thumbHtml = isImg
+              ? `<img class="file-thumb-img" src="${esc(item.url)}" alt="${esc(item.name)}" onclick="event.preventDefault();event.stopPropagation();openFullscreen('${esc(item.url)}','${esc(item.name)}')" loading="lazy"/>`
+              : `<span class="file-icon">${getIcon(item.url)}</span>`;
+            return `<div class="file-item" onclick="openViewer('${esc(item.url)}','${esc(item.name)}')">
+              ${thumbHtml}
+              <div class="file-info">
+                <div class="file-name">${esc(item.name)}</div>
+                <div class="file-date">${date}</div>
+              </div>
+              <button class="file-del" onclick="deleteItem(event,'${esc(item.id)}')" title="Remove">✕</button>
+            </div>`;
+          }).join('');
+
+      return `<div class="cat-section">
+        <div class="cat-label">${cat.label}<span class="cat-label-count">${items.length}</span></div>
+        <div class="file-list">${filesHtml}</div>
+      </div>`;
+    }).join('');
+
+    return `<div class="person-col">
+      <div class="person-header">
+        <div class="person-avatar av-${person.av}${hasPhoto?' has-photo':''}" ${avatarClick} title="${hasPhoto ? (isAdmin ? 'Change photo' : 'View photo') : (isAdmin ? 'Add photo' : '')}">
+          ${avatarInner}
+        </div>
+        <div class="person-name">${person.name}</div>
+        <div class="person-count">${total} file${total!==1?'s':''}</div>
+      </div>
+      ${catsHtml}
+      <div class="add-row">
+        <input class="add-input" id="inp-${person.id}" placeholder="Paste link…"/>
+        <button class="add-btn" onclick="openModal('${person.id}')">+ Add</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function avatarClick(pid, src, name) {
+  if (isAdmin) {
+    openAvatarModal(pid);
+  } else if (src) {
+    openFullscreen(src, name);
+  }
+}
+
+// ---- ADD DOC MODAL ----
+function openModal(pid) {
+  if (!isAdmin) return;
+  currentPerson = pid;
+  const person = PEOPLE.find(p => p.id === pid);
+  const url = (document.getElementById(`inp-${pid}`)||{}).value || '';
+  document.getElementById('modal-title').textContent = `Add — ${person.name}`;
+  document.getElementById('modal-sub').textContent = 'Choose category and paste a shareable link.';
+  document.getElementById('modal-url').value = url;
+  document.getElementById('modal-name').value = '';
+  document.getElementById('modal-cat').value = 'payslips';
+  document.getElementById('modal-overlay').classList.add('open');
+  setTimeout(() => document.getElementById('modal-cat').focus(), 150);
+}
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  currentPerson = null;
+}
+async function confirmAdd() {
+  const name = document.getElementById('modal-name').value.trim();
+  const url  = document.getElementById('modal-url').value.trim();
+  const cat  = document.getElementById('modal-cat').value;
+  if (!name) { showToast('Add a file name', 'error'); document.getElementById('modal-name').focus(); return; }
+  if (!url || !url.startsWith('http')) { showToast('Paste a valid URL', 'error'); document.getElementById('modal-url').focus(); return; }
+  const inp = document.getElementById(`inp-${currentPerson}`);
+  if (inp) inp.value = '';
+  closeModal();
+  showToast('Saving…', '');
+  try {
+    const id = await apiWrite(currentPerson, cat, name, url);
+    if (!remoteData[currentPerson]) remoteData[currentPerson] = {};
+    if (!remoteData[currentPerson][cat]) remoteData[currentPerson][cat] = [];
+    remoteData[currentPerson][cat].push({ name, url, added: new Date().toISOString(), id });
+    renderAll();
+    showToast('Added ✓', 'success');
+  } catch(e) {
+    showToast('Error saving', 'error');
+  }
+}
+async function deleteItem(e, id) {
+  if (!isAdmin) return;
+  e.preventDefault(); e.stopPropagation();
+  showToast('Removing…', '');
+  try {
+    await apiDelete(id);
+    // remove from remoteData
+    for (const pid of Object.keys(remoteData)) {
+      for (const cat of Object.keys(remoteData[pid])) {
+        remoteData[pid][cat] = remoteData[pid][cat].filter(i => i.id !== id);
+      }
+    }
+    renderAll();
+    showToast('Removed', '');
+  } catch(e) {
+    showToast('Error removing', 'error');
+  }
+}
+
+// ---- AVATAR MODAL ----
+function openAvatarModal(pid) {
+  if (!isAdmin) return;
+  currentAvatarPerson = pid;
+  const person = PEOPLE.find(p => p.id === pid);
+  const src = remoteAvatars[currentAvatarPerson] || '';
+  document.getElementById('av-modal-name').textContent = person.name;
+  const wrap = document.getElementById('av-preview-wrap');
+  if (src) {
+    wrap.innerHTML = `<img class="avatar-preview" src="${esc(src)}" onclick="openFullscreen('${esc(src)}','${esc(person.name)}')" title="View fullscreen"/>`;
+    document.getElementById('av-remove-btn').style.display = 'inline-block';
+  } else {
+    wrap.innerHTML = `<div class="avatar-initials-preview av-${person.av}">${person.initials}</div>`;
+    document.getElementById('av-remove-btn').style.display = 'none';
+  }
+  document.getElementById('avatar-file-input').value = '';
+  document.getElementById('avatar-modal-overlay').classList.add('open');
+}
+function closeAvatarModal() {
+  document.getElementById('avatar-modal-overlay').classList.remove('open');
+  currentAvatarPerson = null;
+}
+async function removeAvatar() {
+  closeAvatarModal();
+  showToast('Removing…', '');
+  try {
+    await fetch(API_URL, { method:'POST', body: JSON.stringify({ action:'deleteAvatar', person: currentAvatarPerson }) });
+    delete remoteAvatars[currentAvatarPerson];
+    renderAll();
+    showToast('Photo removed', '');
+  } catch(e) { showToast('Error', 'error'); }
+}
+
+document.getElementById('avatar-file-input').addEventListener('change', function(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (file.size > 2 * 1024 * 1024) { showToast('File too large (max 2MB)', 'error'); return; }
+  const reader = new FileReader();
+  reader.onload = async function(ev) {
+    const base64 = ev.target.result;
+    const pid = currentAvatarPerson;
+    closeAvatarModal();
+    showToast('Uploading…', '');
+    try {
+      await fetch(API_URL, { method:'POST', body: JSON.stringify({ action:'setAvatar', person: pid, base64 }) });
+      remoteAvatars[pid] = base64;
+      renderAll();
+      showToast('Photo updated ✓', 'success');
+    } catch(e) { showToast('Error uploading', 'error'); }
+  };
+  reader.readAsDataURL(file);
+});
+
+// ---- TOAST ----
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = `toast ${type||''} show`;
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ---- KEYBOARD / OVERLAY CLOSE ----
+document.getElementById('modal-overlay').addEventListener('click', function(e) { if(e.target===this) closeModal(); });
+document.getElementById('avatar-modal-overlay').addEventListener('click', function(e) { if(e.target===this) closeAvatarModal(); });
+document.getElementById('pw-modal-overlay').addEventListener('click', function(e) { if(e.target===this) closePwModal(); });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeModal(); closeAvatarModal(); closeFullscreen(); closePwModal(); closeViewer(); }
+  if (e.key === 'Enter') {
+    if (document.getElementById('modal-overlay').classList.contains('open')) confirmAdd();
+    if (document.getElementById('pw-modal-overlay').classList.contains('open')) checkPassword();
+  }
+});
+
+// ---- INIT ----
+async function init() {
+  showToast('Loading…', '');
+  await fetchData();
+  renderAll();
+  document.getElementById('toast').classList.remove('show');
+}
+init();
+</script>
+</body>
+</html>
