@@ -437,8 +437,7 @@
     <select class="modal-select" id="modal-cat">
       <option value="photos">📸 ID Photos</option>
       <option value="payslips">💷 Payslips</option>
-      <option value="letters">📄 Reference Letters</option>
-      <option value="other">📎 Other</option>
+      <option value="letters">📄 Rec. Letters</option>
     </select>
     <label class="modal-label">File name</label>
     <input class="modal-input" id="modal-name" placeholder="e.g. Payslip July 2025"/>
@@ -520,8 +519,7 @@ const PEOPLE = [
 const CATS = [
   { id: 'photos',   label: '📸 ID Photos' },
   { id: 'payslips', label: '💷 Payslips' },
-  { id: 'letters',  label: '📄 Ref Letters' },
-  { id: 'other',    label: '📎 Other' },
+  { id: 'letters',  label: '📄 Rec. Letters' },
 ];
 
 const API_URL = "https://script.google.com/macros/s/AKfycby010fPm-r4p38mo727KMPxuCGoERvHQMT1Lw105huKONnLix7DnRTlAVnwhDeOzdOA/exec";
@@ -581,8 +579,8 @@ function esc(s) {
 // ---- ADMIN ----
 function handleAdminToggle() {
   if (isAdmin) {
-    // log out
     isAdmin = false;
+    sessionStorage.removeItem('admin_unlocked');
     document.body.classList.remove('admin-mode');
     document.getElementById('admin-toggle-btn').textContent = '🔒 Edit';
     document.getElementById('admin-toggle-btn').classList.remove('active');
@@ -605,6 +603,7 @@ function checkPassword() {
   const val = document.getElementById('pw-input').value;
   if (hashStr(val) === CORRECT_HASH) {
     isAdmin = true;
+    sessionStorage.setItem('admin_unlocked', '1');
     document.body.classList.add('admin-mode');
     document.getElementById('admin-toggle-btn').textContent = '🔓 Exit edit';
     document.getElementById('admin-toggle-btn').classList.add('active');
@@ -781,17 +780,18 @@ async function confirmAdd() {
   const name = document.getElementById('modal-name').value.trim();
   const url  = document.getElementById('modal-url').value.trim();
   const cat  = document.getElementById('modal-cat').value;
+  const pid  = currentPerson; // save before closeModal nulls it
   if (!name) { showToast('Add a file name', 'error'); document.getElementById('modal-name').focus(); return; }
   if (!url || !url.startsWith('http')) { showToast('Paste a valid URL', 'error'); document.getElementById('modal-url').focus(); return; }
-  const inp = document.getElementById(`inp-${currentPerson}`);
+  const inp = document.getElementById(`inp-${pid}`);
   if (inp) inp.value = '';
   closeModal();
   showToast('Saving…', '');
   try {
-    const id = await apiWrite(currentPerson, cat, name, url);
-    if (!remoteData[currentPerson]) remoteData[currentPerson] = {};
-    if (!remoteData[currentPerson][cat]) remoteData[currentPerson][cat] = [];
-    remoteData[currentPerson][cat].push({ name, url, added: new Date().toISOString(), id });
+    const id = await apiWrite(pid, cat, name, url);
+    if (!remoteData[pid]) remoteData[pid] = {};
+    if (!remoteData[pid][cat]) remoteData[pid][cat] = [];
+    remoteData[pid][cat].push({ name, url, added: new Date().toISOString(), id });
     renderAll();
     showToast('Added ✓', 'success');
   } catch(e) {
@@ -891,6 +891,13 @@ document.addEventListener('keydown', e => {
 
 // ---- INIT ----
 async function init() {
+  // restore admin session
+  if (sessionStorage.getItem('admin_unlocked') === '1') {
+    isAdmin = true;
+    document.body.classList.add('admin-mode');
+    document.getElementById('admin-toggle-btn').textContent = '🔓 Exit edit';
+    document.getElementById('admin-toggle-btn').classList.add('active');
+  }
   showToast('Loading…', '');
   await fetchData();
   renderAll();
