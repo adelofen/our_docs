@@ -412,6 +412,10 @@
   .toast.success { border-color: var(--green); }
   .toast.error { border-color: var(--red); }
 
+  /* Hide swiper UI on desktop */
+  .swiper-bottom, .swiper-dots, .swiper-nav { display: none; }
+  .swiper-mobile { overflow: visible; }
+
   /* ---- MOBILE SWIPER ---- */
   @media (max-width: 768px) {
     header { padding: 14px 16px; }
@@ -452,6 +456,7 @@
 
     /* Bottom bar */
     .swiper-bottom {
+      display: block;
       position: fixed;
       bottom: 0; left: 0; right: 0;
       background: rgba(13,17,23,0.96);
@@ -516,12 +521,8 @@
     }
 
     /* Push content above fixed bottom bar */
-    .person-col { padding-bottom: 100px; }
+    .person-col { padding-bottom: 110px; }
   }
-
-  /* Hide swiper UI on desktop */
-  .swiper-bottom, .swiper-dots, .swiper-nav { display: none; }
-  .swiper-mobile { overflow: visible; }
 </style>
 </head>
 <body>
