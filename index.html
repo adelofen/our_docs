@@ -104,25 +104,31 @@
     overflow: hidden;
   }
 
-  .person-header { padding: 16px 16px 12px; border-bottom: 1px solid var(--border); }
+  .person-header { padding: 20px 16px 14px; border-bottom: 1px solid var(--border); }
 
   .person-avatar {
-    width: 48px; height: 48px;
+    width: 64px; height: 64px;
     border-radius: 50%;
     display: flex; align-items: center; justify-content: center;
-    font-size: 15px; font-weight: 700;
-    margin-bottom: 10px;
+    font-size: 20px; font-weight: 700;
+    margin-bottom: 12px;
     flex-shrink: 0;
     position: relative;
     overflow: hidden;
-    border: 2px solid transparent;
+    border: 3px solid var(--border);
     transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
   }
   /* clickable only in admin mode */
   body.admin-mode .person-avatar { cursor: pointer; }
   body.admin-mode .person-avatar:hover {
-    transform: scale(1.08);
-    box-shadow: 0 0 0 3px rgba(79,142,247,0.4);
+    transform: scale(1.06);
+    box-shadow: 0 0 0 4px rgba(79,142,247,0.4);
+    border-color: var(--accent);
+  }
+  .person-avatar.has-photo:hover {
+    transform: scale(1.06);
+    box-shadow: 0 0 0 4px rgba(79,142,247,0.3);
     border-color: var(--accent);
   }
   .person-avatar img {
@@ -157,43 +163,53 @@
   .cat-section { border-bottom: 1px solid var(--border); }
   .cat-section:last-child { border-bottom: none; }
   .cat-label {
-    padding: 8px 14px 6px;
-    font-size: 10px; font-weight: 600;
-    color: var(--text-muted);
-    text-transform: uppercase; letter-spacing: 0.6px;
+    padding: 10px 14px 8px;
+    font-size: 11px; font-weight: 700;
+    color: var(--text);
+    text-transform: uppercase; letter-spacing: 0.8px;
     display: flex; align-items: center; justify-content: space-between;
   }
   .cat-label-count {
-    background: var(--surface2);
-    padding: 1px 6px; border-radius: 10px;
-    font-size: 10px; color: var(--text-muted);
+    background: var(--accent-dim, rgba(79,142,247,0.15));
+    color: var(--accent);
+    padding: 2px 8px; border-radius: 10px;
+    font-size: 10px; font-weight: 700;
   }
 
-  .file-list { padding: 0 0 4px; }
+  .file-list { padding: 8px 12px; display: flex; flex-direction: column; gap: 6px; }
   .file-item {
-    display: flex; align-items: center; gap: 8px;
-    padding: 7px 14px;
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 12px;
     text-decoration: none; color: inherit;
     cursor: pointer;
-    transition: background 0.1s;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    transition: background 0.15s, border-color 0.15s, transform 0.12s, box-shadow 0.12s;
   }
-  .file-item:hover { background: var(--surface2); }
+  .file-item:hover {
+    background: #222B3A;
+    border-color: var(--accent);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(79,142,247,0.15);
+  }
+  .file-item:active { transform: translateY(0); }
 
   .file-thumb-img {
-    width: 32px; height: 32px;
-    border-radius: 5px;
+    width: 34px; height: 34px;
+    border-radius: 8px;
     object-fit: cover;
     cursor: zoom-in;
     border: 1px solid var(--border);
     flex-shrink: 0;
     transition: transform 0.15s;
   }
-  .file-thumb-img:hover { transform: scale(1.1); }
+  .file-thumb-img:hover { transform: scale(1.08); }
 
-  .file-icon { font-size: 13px; flex-shrink: 0; }
+  .file-icon { font-size: 20px; flex-shrink: 0; }
   .file-info { flex: 1; min-width: 0; }
-  .file-name { font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .file-date { font-size: 10px; color: var(--text-muted); }
+  .file-name { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .file-date { font-size: 10px; color: var(--text-muted); margin-top: 1px; }
 
   /* delete button — only visible in admin mode */
   .file-del {
@@ -437,7 +453,7 @@
     <select class="modal-select" id="modal-cat">
       <option value="photos">📸 ID Photos</option>
       <option value="payslips">💷 Payslips</option>
-      <option value="letters">📄 Rec. Letters</option>
+      <option value="letters">📋 Other</option>
     </select>
     <label class="modal-label">File name</label>
     <input class="modal-input" id="modal-name" placeholder="e.g. Payslip July 2025"/>
@@ -510,7 +526,7 @@
 
 <script>
 const PEOPLE = [
-  { id: 'dmytro',     name: 'Dmytro Sukharnik',   initials: 'DS', av: 0 },
+  { id: 'dmytro',     name: 'Dimitryi Sukharnik',   initials: 'DS', av: 0 },
   { id: 'ivan',       name: 'Ivan Kravchenko',     initials: 'IK', av: 1 },
   { id: 'ruslan',     name: 'Ruslan Ovsiannikov',  initials: 'RO', av: 2 },
   { id: 'nataliia',   name: 'Nataliia Yanchyshyn', initials: 'NY', av: 3 },
@@ -519,7 +535,7 @@ const PEOPLE = [
 const CATS = [
   { id: 'photos',   label: '📸 ID Photos' },
   { id: 'payslips', label: '💷 Payslips' },
-  { id: 'letters',  label: '📄 Rec. Letters' },
+  { id: 'letters',  label: '📋 Other' },
 ];
 
 const API_URL = "https://script.google.com/macros/s/AKfycby010fPm-r4p38mo727KMPxuCGoERvHQMT1Lw105huKONnLix7DnRTlAVnwhDeOzdOA/exec";
